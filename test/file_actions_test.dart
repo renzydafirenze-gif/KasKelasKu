@@ -107,6 +107,15 @@ void main() {
         ((shares.single.arguments as Map)['paths'] as List).single as String;
     expect(csv, endsWith('.csv'));
     expect(File(csv).existsSync(), true);
+
+    shares.clear();
+    await tester.ensureVisible(find.byKey(const Key('report_backup_btn')));
+    await tester.tap(find.byKey(const Key('report_backup_btn')));
+    await waitFor(tester, () => shares.isNotEmpty);
+    final json =
+        ((shares.single.arguments as Map)['paths'] as List).single as String;
+    expect(json, endsWith('.json'));
+    expect(File(json).existsSync(), true);
   });
 
   testWidgets('Settings shares a plain JSON backup and reports failures',

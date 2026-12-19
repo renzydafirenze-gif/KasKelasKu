@@ -170,6 +170,7 @@ void main() {
       ];
     await pumpScreen(tester, repo, const MembersScreen());
     expect(find.text('nonaktif'), findsOneWidget);
+    expect(find.byKey(const Key('pay_two')), findsNothing);
   });
 
   testWidgets('Members list error state', (tester) async {

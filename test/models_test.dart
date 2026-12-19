@@ -6,11 +6,13 @@ void main() {
   CashTransaction entry(
           {int amount = 5000,
           String date = '2026-10-15',
-          String description = 'Iuran'}) =>
+          String description = 'Iuran',
+          String? contributorId}) =>
       CashTransaction(
           amount: amount,
           type: 'IN',
           category: 'Kas',
+          contributorId: contributorId,
           date: date,
           description: description);
   test('Rupiah whole-integer amount and calendar validation', () {
@@ -32,6 +34,10 @@ void main() {
   test('Fingerprint normalizes case and surrounding whitespace', () {
     expect(entry().fingerprint, entry(description: ' iuran ').fingerprint);
     expect(entry().fingerprint, isNot(entry(amount: 10000).fingerprint));
+    expect(entry(contributorId: 'a').fingerprint,
+        isNot(entry(contributorId: 'b').fingerprint));
+    expect(entry(contributorId: 'a').fingerprint,
+        entry(contributorId: 'a', description: ' iuran ').fingerprint);
   });
   test('CSV cells cannot become spreadsheet formulas', () {
     for (final value in ['=SUM(A1)', '+1', '-1', '@SUM(A1)', '  =1']) {

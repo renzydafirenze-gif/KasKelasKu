@@ -127,13 +127,27 @@ void main() {
     await tester.tap(find.text('Tentukan target'));
     await tester.pumpAndSettle();
     expect(find.byType(TargetSheet), findsOneWidget);
+    await tester.enterText(
+        find.byKey(const Key('target_input')), '99999999999999999999');
     await tester.tap(find.byKey(const Key('save_target_btn')));
     await tester.pumpAndSettle();
     expect(find.text('Target tidak valid.'), findsOneWidget);
+    expect(repo.calls, isEmpty);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('target_input')), '50000');
+    await tester.enterText(
+        find.byKey(const Key('due_input')), '99999999999999999999');
     await tester.tap(find.byKey(const Key('save_target_btn')));
     await tester.pumpAndSettle();
-    expect(repo.calls, contains('target:${periodOf(DateTime.now())}:50000'));
+    expect(find.text('Iuran tidak valid.'), findsOneWidget);
+    expect(repo.calls, isEmpty);
+    await tester.enterText(find.byKey(const Key('due_input')), '');
+    await tester.tap(find.byKey(const Key('save_target_btn')));
+    await tester.pumpAndSettle();
+    final period = periodOf(DateTime.now());
+    expect(repo.calls, ['target:$period:50000', 'due:$period:0']);
+    expect(find.byType(TargetSheet), findsNothing);
   });
 
   testWidgets('Dashboard empty state and see-all callback', (tester) async {
@@ -273,6 +287,45 @@ void main() {
         user: const Member('two', 'Siti', Role.siswa));
     expect(find.text('Setujui dan kunci'), findsNothing);
     expect(find.text('Verifikasi sebagai Guru Wali'), findsNothing);
+    expect(find.byKey(const Key('report_backup_btn')), findsNothing);
+  });
+
+  testWidgets('Reports error state can be retried', (tester) async {
+    final repo = FakeRepository()..failReport = true;
+    await pumpScreen(tester, repo, const ReportsScreen());
+    expect(find.text('Laporan gagal dimuat.'), findsOneWidget);
+    repo.failReport = false;
+    await tester.tap(find.text('Muat ulang'));
+    await tester.pumpAndSettle();
+    expect(find.text('Laporan gagal dimuat.'), findsNothing);
+    expect(find.byKey(const Key('share_pdf_btn')), findsOneWidget);
+  });
+
+  testWidgets('History paginates past 500 entries without exceeding batch limit',
+      (tester) async {
+    final repo = FakeRepository()
+      ..entries = List.generate(
+          550, (i) => sampleEntry(id: i + 1, description: 'Kas $i'));
+    await pumpScreen(tester, repo, const HistoryScreen());
+    for (var step = 0; step < 5; step++) {
+      await tester.scrollUntilVisible(find.text('Muat lebih banyak'), 2500,
+          scrollable: find.byType(Scrollable).last, maxScrolls: 100);
+      await tester.tap(find.text('Muat lebih banyak'));
+      await tester.pumpAndSettle();
+    }
+    expect(repo.historyCalls.every((call) => call.$3 <= 500), isTrue);
+    await tester.scrollUntilVisible(find.textContaining('Kas 549'), 2500,
+        scrollable: find.byType(Scrollable).last, maxScrolls: 100);
+    expect(find.textContaining('Kas 549'), findsOneWidget);
+    expect(find.text('Muat lebih banyak'), findsNothing);
+  });
+
+  testWidgets('Settings hides backup and restore for non-treasurers',
+      (tester) async {
+    await pumpScreen(tester, FakeRepository(), const SettingsScreen(),
+        user: const Member('two', 'Siti', Role.siswa));
+    expect(find.text('Cadangkan data'), findsNothing);
+    expect(find.text('Pulihkan cadangan'), findsNothing);
   });
 
   testWidgets('Report month navigation and target editing', (tester) async {

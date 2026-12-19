@@ -65,8 +65,8 @@ void main() {
     expect(members, hasLength(3));
 
     await repo.addTransaction(entry(contributorId: student.id));
-    await expectLater(
-        repo.addTransaction(entry()), throwsA(isA<DuplicateTransaction>()));
+    await expectLater(repo.addTransaction(entry(contributorId: student.id)),
+        throwsA(isA<DuplicateTransaction>()));
     await repo.addTransaction(entry(description: 'Iuran 100%'));
     await repo
         .addTransaction(entry(amount: 3000, type: 'OUT', description: 'Sapu'));
@@ -274,5 +274,56 @@ void main() {
     expect(snapshot['users'], hasLength(1));
     await expectLater(repo.restore(Backup(snapshot)), throwsA(isA<AppError>()));
     expect((await repo.currentMember()).id, owner.id);
+  });
+
+  test('Same kas payment from different students is not flagged as duplicate',
+      () async {
+    await repo.createOwner('Budi');
+    await repo.addMember('Siti', Role.siswa);
+    await repo.addMember('Adi', Role.siswa);
+    final members = await repo.members();
+    final siti = members.firstWhere((m) => m.name == 'Siti');
+    final adi = members.firstWhere((m) => m.name == 'Adi');
+    await repo.addTransaction(entry(contributorId: siti.id));
+    await repo.addTransaction(entry(contributorId: adi.id));
+    expect(await repo.history(), hasLength(2));
+  });
+
+  test('Restore rejects databases with existing monthly_dues rows', () async {
+    await repo.createOwner('Budi');
+    final snapshot = await repo.backupSnapshot();
+    final otherDir = await Directory.systemTemp.createTemp('kk-dues-restore-');
+    final target = TreasuryRepository(
+        pathOverride: '${otherDir.path}/restore.db', openForTesting: openPlain);
+    try {
+      await target.createOwner('Baru');
+      final db = await target.database;
+      await db.insert('monthly_dues', {'period': '2026-10', 'amount': 5000});
+      await expectLater(
+          target.restore(Backup(snapshot)), throwsA(isA<AppError>()));
+    } finally {
+      await target.close();
+      await otherDir.delete(recursive: true);
+    }
+  });
+
+  test('Repository retries opening after a transient open failure', () async {
+    var attempts = 0;
+    final retryDir = await Directory.systemTemp.createTemp('kk-retry-open-');
+    final retrying = TreasuryRepository(
+        pathOverride: '${retryDir.path}/retry.db',
+        openForTesting: (path) async {
+          attempts++;
+          if (attempts == 1) throw StateError('transient open error');
+          return openPlain(path);
+        });
+    try {
+      await expectLater(retrying.open(), throwsA(isA<StateError>()));
+      expect(await retrying.open(), isNull);
+      expect(attempts, 2);
+    } finally {
+      await retrying.close();
+      await retryDir.delete(recursive: true);
+    }
   });
 }

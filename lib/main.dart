@@ -374,7 +374,7 @@ class OnboardingScreen extends HookConsumerWidget {
     } catch (error) {
       if (context.mounted) await showError(context, error);
     } finally {
-      busy.value = false;
+      if (context.mounted) busy.value = false;
     }
   }
 }
@@ -542,11 +542,8 @@ class DashboardScreen extends HookConsumerWidget {
     final user = ref.watch(sessionProvider);
     final tick = useState(0);
     final period = periodOf(DateTime.now());
-    final future = useMemoized(() async {
-      final data = await model.repository.overview(period);
-      final members = await model.repository.members();
-      return (data, members);
-    }, [revision, period, tick.value]);
+    final future = useMemoized(
+        () => model.repository.overview(period), [revision, period, tick.value]);
     final snapshot = useFuture(future);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -567,7 +564,7 @@ class DashboardScreen extends HookConsumerWidget {
     if (!snapshot.hasData) {
       return const Center(child: CircularProgressIndicator());
     }
-    final (data, _) = snapshot.data!;
+    final data = snapshot.data!;
     final canWrite = user?.role == Role.bendahara;
     final progress =
         data.target == 0 ? 0.0 : (data.paid / data.target).clamp(0.0, 1.0);
@@ -984,14 +981,27 @@ class HistoryScreen extends HookConsumerWidget {
     final page = useState(0);
     final limit = (page.value + 1) * 100;
     final canDelete = ref.watch(sessionProvider)?.role == Role.bendahara;
-    final future = useMemoized(() {
+    final future = useMemoized(() async {
       final from = month.value == null ? null : '${month.value}-01';
       final to = month.value == null
           ? null
           : isoDate(DateTime(int.parse(month.value!.substring(0, 4)),
               int.parse(month.value!.substring(5, 7)) + 1, 0));
-      return repo.history(
-          keyword: query.value, from: from, to: to, limit: limit);
+      final rows = <CashTransaction>[];
+      var offset = 0;
+      while (offset < limit) {
+        final batch = (limit - offset).clamp(1, 500);
+        final chunk = await repo.history(
+            keyword: query.value,
+            from: from,
+            to: to,
+            limit: batch,
+            offset: offset);
+        rows.addAll(chunk);
+        if (chunk.length < batch) break;
+        offset += chunk.length;
+      }
+      return rows;
     }, [revision, query.value, month.value, page.value]);
     final snapshot = useFuture(future);
     final months = <String?>[
@@ -1132,23 +1142,25 @@ class ReportsScreen extends HookConsumerWidget {
     final revision = ref.watch(revisionProvider);
     final user = ref.watch(sessionProvider);
     final period = useState(periodOf(DateTime.now()));
+    final tick = useState(0);
     final busy = useState(false);
     final future = useMemoized(
         () => model.repository.monthSnapshot(period.value),
-        [revision, period.value]);
+        [revision, period.value, tick.value]);
     final snapshot = useFuture(future);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    Future<void> run(Future<void> Function() action) async {
+    Future<void> run(Future<void> Function() action,
+        {String doneMessage = 'Selesai.'}) async {
       busy.value = true;
       try {
         await action();
-        if (context.mounted) await showInfo(context, 'Selesai.');
+        if (context.mounted) await showInfo(context, doneMessage);
       } catch (error) {
         if (context.mounted) await showError(context, error);
       } finally {
-        busy.value = false;
+        if (context.mounted) busy.value = false;
       }
     }
 
@@ -1159,6 +1171,13 @@ class ReportsScreen extends HookConsumerWidget {
               text: 'Laporan KasKelasKu ${period.value}',
               sharePositionOrigin: const Rect.fromLTWH(0, 0, 1, 1));
         });
+
+    Future<void> shareBackup() => run(() async {
+          final file = await model.exports.backup();
+          await Share.shareXFiles([XFile(file.path)],
+              text: 'Cadangan KasKelasKu',
+              sharePositionOrigin: const Rect.fromLTWH(0, 0, 1, 1));
+        }, doneMessage: 'Cadangan siap dibagikan.');
 
     final data = snapshot.data;
     final target = data?['target']! as int? ?? 0;
@@ -1177,25 +1196,41 @@ class ReportsScreen extends HookConsumerWidget {
                 children: [
                   IconButton(
                       tooltip: 'Bulan sebelumnya',
-                      onPressed: () => period.value = periodOf(DateTime(
-                          int.parse(period.value.substring(0, 4)),
-                          int.parse(period.value.substring(5, 7)) - 1,
-                          1)),
+                      onPressed: period.value.compareTo('2000-01') <= 0
+                          ? null
+                          : () => period.value = periodOf(DateTime(
+                              int.parse(period.value.substring(0, 4)),
+                              int.parse(period.value.substring(5, 7)) - 1,
+                              1)),
                       icon: const Icon(Icons.chevron_left)),
                   Text(monthLabel(period.value),
                       style: theme.textTheme.titleMedium),
                   IconButton(
                       tooltip: 'Bulan berikutnya',
-                      onPressed: () => period.value = periodOf(DateTime(
-                          int.parse(period.value.substring(0, 4)),
-                          int.parse(period.value.substring(5, 7)) + 1,
-                          1)),
+                      onPressed: period.value.compareTo('9999-12') >= 0
+                          ? null
+                          : () => period.value = periodOf(DateTime(
+                              int.parse(period.value.substring(0, 4)),
+                              int.parse(period.value.substring(5, 7)) + 1,
+                              1)),
                       icon: const Icon(Icons.chevron_right)),
                 ]),
           ),
         ),
         const SizedBox(height: 12),
-        if (data == null)
+        if (snapshot.hasError)
+          Padding(
+              padding: const EdgeInsets.all(24),
+              child: Center(
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text('Laporan gagal dimuat.',
+                    style: TextStyle(color: scheme.error)),
+                const SizedBox(height: 12),
+                FilledButton(
+                    onPressed: () => tick.value++,
+                    child: const Text('Muat ulang')),
+              ])))
+        else if (data == null)
           const Padding(
               padding: EdgeInsets.all(24),
               child: Center(child: CircularProgressIndicator()))
@@ -1275,11 +1310,14 @@ class ReportsScreen extends HookConsumerWidget {
               onPressed: busy.value ? null : () => share(false),
               icon: const Icon(Icons.table_chart_outlined),
               label: const Text('Bagikan CSV')),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-              onPressed: busy.value ? null : () => _share(context, model),
-              icon: const Icon(Icons.cloud_download_outlined),
-              label: const Text('Cadangkan data')),
+          if (user?.role == Role.bendahara) ...[
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+                key: const Key('report_backup_btn'),
+                onPressed: busy.value ? null : shareBackup,
+                icon: const Icon(Icons.cloud_download_outlined),
+                label: const Text('Cadangkan data')),
+          ],
           if (user?.role == Role.ketua) ...[
             const SizedBox(height: 20),
             const _SectionTitle('Persetujuan'),
@@ -1332,21 +1370,6 @@ class ReportsScreen extends HookConsumerWidget {
       ],
     );
   }
-
-  // coverage:ignore-start
-  Future<void> _share(BuildContext context, TreasuryViewModel model) async {
-    try {
-      final file = await model.exports.backup();
-      await Share.shareXFiles([XFile(file.path)],
-          text: 'Cadangan KasKelasKu',
-          sharePositionOrigin: const Rect.fromLTWH(0, 0, 1, 1));
-      if (context.mounted) {
-        await showInfo(context, 'Cadangan siap dibagikan.');
-      }
-    } catch (error) {
-      if (context.mounted) await showError(context, error);
-    } // coverage:ignore-end
-  }
 }
 
 class _StatCard extends StatelessWidget {
@@ -1390,6 +1413,11 @@ Future<void> showTargetSheet(
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => TargetSheet(period: period, current: current));
+}
+
+int _parseOptionalAmount(String raw) {
+  final text = raw.trim();
+  return text.isEmpty ? 0 : (int.tryParse(text) ?? -1);
 }
 
 class TargetSheet extends HookConsumerWidget {
@@ -1470,16 +1498,22 @@ class TargetSheet extends HookConsumerWidget {
                     : () async {
                         busy.value = true;
                         try {
+                          final targetVal = _parseOptionalAmount(amount.text);
+                          final dueVal = _parseOptionalAmount(dueText.text);
+                          if (targetVal < 0 || targetVal > 1000000000000) {
+                            throw const AppError('Target tidak valid.');
+                          }
+                          if (dueVal < 0 || dueVal > 1000000000000) {
+                            throw const AppError('Iuran tidak valid.');
+                          }
                           final repo = ref.read(treasuryProvider).repository;
-                          await repo.setTotalMonthlyTarget(
-                              period, int.tryParse(amount.text) ?? -1);
-                          await repo.setMonthlyDue(
-                              period, int.tryParse(dueText.text) ?? -1);
+                          await repo.setTotalMonthlyTarget(period, targetVal);
+                          await repo.setMonthlyDue(period, dueVal);
                           if (context.mounted) Navigator.pop(context);
                         } catch (error) {
                           if (context.mounted) await showError(context, error);
                         } finally {
-                          busy.value = false;
+                          if (context.mounted) busy.value = false;
                         }
                       },
                 child: Text(busy.value ? 'Menyimpan…' : 'Simpan')),
@@ -1657,7 +1691,7 @@ class MembersScreen extends HookConsumerWidget {
                                 fontSize: 11, color: scheme.onSurfaceVariant)),
                     ]),
               ),
-              trailing: editable && member.role == Role.siswa
+              trailing: editable && member.role == Role.siswa && member.active
                   ? FilledButton.tonalIcon(
                       key: Key('pay_${member.id}'),
                       onPressed: () => openTransactionEntry(context,
@@ -1811,7 +1845,7 @@ class MemberSheet extends HookConsumerWidget {
                         } catch (error) {
                           if (context.mounted) await showError(context, error);
                         } finally {
-                          busy.value = false;
+                          if (context.mounted) busy.value = false;
                         }
                       },
                 child: Text(busy.value ? 'Menyimpan…' : 'Simpan')),
@@ -1858,7 +1892,7 @@ class SettingsScreen extends HookConsumerWidget {
       } catch (error) {
         if (context.mounted) await showError(context, error);
       } finally {
-        busy.value = false;
+        if (context.mounted) busy.value = false;
       }
     }
 
@@ -1875,7 +1909,7 @@ class SettingsScreen extends HookConsumerWidget {
       } catch (error) {
         if (context.mounted) await showError(context, error);
       } finally {
-        busy.value = false;
+        if (context.mounted) busy.value = false;
       }
     }
 
@@ -1922,31 +1956,33 @@ class SettingsScreen extends HookConsumerWidget {
                 ref.read(darkModeProvider.state).state = value,
           ),
         ),
-        const SizedBox(height: 20),
-        const _SectionTitle('Data'),
-        const SizedBox(height: 8),
-        Card(
-          child: Column(children: [
-            ListTile(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-              leading:
-                  Icon(Icons.cloud_download_outlined, color: scheme.primary),
-              title: const Text('Cadangkan data'),
-              subtitle: const Text('Berkas JSON berisi semua catatan'),
-              onTap: busy.value ? null : backup,
-            ),
-            const Divider(indent: 56, endIndent: 16),
-            ListTile(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-              leading: Icon(Icons.restore_outlined, color: scheme.primary),
-              title: const Text('Pulihkan cadangan'),
-              subtitle: const Text('Hanya untuk data yang masih kosong'),
-              onTap: busy.value ? null : restore,
-            ),
-          ]),
-        ),
+        if (user.role == Role.bendahara) ...[
+          const SizedBox(height: 20),
+          const _SectionTitle('Data'),
+          const SizedBox(height: 8),
+          Card(
+            child: Column(children: [
+              ListTile(
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                leading:
+                    Icon(Icons.cloud_download_outlined, color: scheme.primary),
+                title: const Text('Cadangkan data'),
+                subtitle: const Text('Berkas JSON berisi semua catatan'),
+                onTap: busy.value ? null : backup,
+              ),
+              const Divider(indent: 56, endIndent: 16),
+              ListTile(
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                leading: Icon(Icons.restore_outlined, color: scheme.primary),
+                title: const Text('Pulihkan cadangan'),
+                subtitle: const Text('Hanya untuk data yang masih kosong'),
+                onTap: busy.value ? null : restore,
+              ),
+            ]),
+          ),
+        ],
         if (busy.value) ...[
           const SizedBox(height: 12),
           const LinearProgressIndicator(),
@@ -2053,7 +2089,7 @@ class TransactionEntry extends HookConsumerWidget {
         }
       } finally {
         saving.value = false;
-        busy.value = false;
+        if (context.mounted) busy.value = false;
       }
     }
 

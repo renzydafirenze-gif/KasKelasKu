@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>KasKelasKu</title>
+<style>
+:root{
+  --primary:#0f766e; --primary-dark:#115e59; --primary-container:#ccfbf1; --on-primary-container:#0f3d3a;
+  --surface:#f4f7f5; --card:#fff; --input:#fff; --text:#10201f; --muted:#5b6b69; --line:#dbe5e2;
+  --error:#ba1a1a; --error-container:#ffdad6; --surface-high:#e7eeec; --nav:#fff; --shadow:0 8px 24px rgba(15,118,110,.18);
+  --radius:24px;
+}
+html[data-theme="dark"]{
+  --primary:#5eead4; --primary-dark:#115e59; --primary-container:#134e4a; --on-primary-container:#ccfbf1;
+  --surface:#0e1413; --card:#18201f; --input:#1f2827; --text:#e6efec; --muted:#9db0ac; --line:#2a3836;
+  --error:#ffb4ab; --error-container:#4a1613; --surface-high:#243230; --nav:#141b1a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:var(--surface);color:var(--text);font-size:15px;line-height:1.45}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.shell{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+header.top{display:flex;align-items:center;gap:10px;padding:12px 20px 4px}
+.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--primary),rgba(15,118,110,.72));display:grid;place-items:center;color:#fff;flex:none}
+.logo svg{width:18px;height:18px}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.4px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px 4px 4px;font-size:12px;font-weight:600}
+.chip .av{width:24px;height:24px;border-radius:50%;background:var(--primary-container);color:var(--on-primary-container);display:grid;place-items:center;font-size:11px;font-weight:700}
+main{flex:1;padding:0 0 96px;width:100%}
+.page{padding:4px 20px 0}
+h1{font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.6px;margin:6px 0 4px}
+h2{font-size:17px;font-weight:700;margin:0}
+.sub{color:var(--muted);font-size:13px}
+.card{background:var(--card);border-radius:var(--radius);padding:20px;margin-top:12px}
+.section{display:flex;align-items:center;justify-content:space-between;margin:24px 0 8px}
+.section h2{font-size:16px}
+.btn{border:none;border-radius:16px;min-height:52px;padding:0 20px;font-weight:700;background:var(--primary);color:#fff;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+html[data-theme="dark"] .btn{color:#06201d}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.outline{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.tonal{background:var(--primary-container);color:var(--on-primary-container);min-height:36px;padding:0 12px;font-size:13px;border-radius:999px;width:auto}
+.btn.text{background:none;color:var(--primary);min-height:36px;padding:0 10px;width:auto;font-weight:600}
+.btn.danger{background:var(--error);color:#fff}
+.field{display:block;margin-top:12px}
+.field .lbl{font-size:12px;color:var(--muted);margin:0 0 4px 2px;font-weight:600}
+input[type=text],input[type=number],input[type=date],textarea{width:100%;border:1px solid transparent;background:var(--input);border-radius:16px;padding:14px 16px;outline:none;font-size:15px}
+input:focus,textarea:focus{border-color:var(--primary)}
+textarea{resize:vertical;min-height:110px}
+.field.plain input{background:var(--surface-high)}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fchip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+.fchip.on{background:var(--primary-container);border-color:transparent;color:var(--on-primary-container)}
+.hero{margin-top:20px;border-radius:28px;padding:24px;color:#fff;background:linear-gradient(135deg,var(--primary),#115e59);box-shadow:var(--shadow)}
+html[data-theme="dark"] .hero{background:linear-gradient(135deg,#0f766e,#0b3b38)}
+.hero .cap{display:flex;align-items:center;gap:8px;opacity:.85;font-weight:600;font-size:14px}
+.hero .amount{font-size:36px;font-weight:800;margin:10px 0 20px;letter-spacing:-1px}
+.pills{display:flex;gap:10px}
+.pill{flex:1;background:rgba(255,255,255,.14);border-radius:14px;padding:8px 12px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick{display:flex;gap:12px;margin-top:20px}
+.quick button{flex:1;border:none;border-radius:20px;padding:18px 16px;display:flex;align-items:center;gap:10px;font-weight:700;background:var(--primary-container);color:var(--on-primary-container)}
+.quick button.out{background:var(--error-container);color:var(--error)}
+.progress{height:10px;border-radius:8px;background:var(--surface-high);overflow:hidden;margin-top:14px}
+.progress>div{height:100%;background:var(--primary);border-radius:8px;transition:width .4s}
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;background:var(--surface-high);color:var(--muted)}
+.badge.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.tx{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--card);border-radius:20px;margin-top:8px}
+.tx .ic{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800}
+.tx .ic.in{background:var(--primary-container);color:var(--on-primary-container)}
+.tx .ic.out{background:var(--error-container);color:var(--error)}
+.tx .body{flex:1;min-width:0}
+.tx .cat{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .sub{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .amt{font-weight:700;white-space:nowrap}
+.tx .amt.in{color:var(--primary)}
+.tx .amt.out{color:var(--error)}
+.tx .del{border:none;background:none;color:var(--muted);padding:8px;border-radius:50%}
+.muted-box{background:var(--surface-high);border-radius:16px;padding:14px 16px;color:var(--muted);font-size:13px;margin-top:12px}
+.empty{text-align:center;padding:36px 20px;color:var(--muted)}
+.empty .big{font-size:38px;margin-bottom:8px}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--nav);border-top:1px solid var(--line);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom .inner{max-width:720px;margin:0 auto;display:flex}
+nav.bottom button{flex:1;border:none;background:none;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
+nav.bottom button.on{color:var(--primary)}
+nav.bottom svg{width:24px;height:24px}
+.fab{position:fixed;right:20px;bottom:88px;z-index:21;border:none;border-radius:18px;background:var(--primary);color:#fff;padding:15px 20px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow)}
+html[data-theme="dark"] .fab{color:#06201d}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.overlay.center{align-items:center}
+.sheet{background:var(--card);width:100%;max-width:720px;border-radius:28px 28px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet .grab{width:42px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+.dialog{background:var(--card);border-radius:24px;padding:24px;max-width:360px;width:calc(100% - 40px)}
+.dialog h2{margin-bottom:8px}
+.dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.dialog .actions .btn{width:auto;min-height:44px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:60;background:#26302f;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:calc(100% - 40px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+.seg button{flex:1;border:none;background:var(--card);padding:11px;font-weight:600}
+.seg button.on{background:var(--primary-container);color:var(--on-primary-container)}
+.amount-wrap{background:var(--surface-high);border-radius:18px;padding:6px 16px;margin-top:16px}
+.amount-wrap input{background:none;font-size:26px;font-weight:800;border:none;padding:10px 0}
+.list-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list-row:last-child{border-bottom:none}
+.list-row .av{width:40px;height:40px;border-radius:50%;background:var(--primary-container);color:var(--on-primary-container);display:grid;place-items:center;font-weight:700;flex:none}
+.list-row .body{flex:1;min-width:0}
+.list-row .name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.switch{width:46px;height:26px;border-radius:999px;background:var(--line);position:relative;border:none;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch.on{background:var(--primary)}
+.switch.on::after{left:23px}
+.ratelist .list-row{cursor:pointer}
+.dim{color:var(--muted)}
+.mt{margin-top:12px}.mt20{margin-top:20px}
+.spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--primary);border-radius:50%;animation:sp 1s linear infinite;margin:60px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.splash{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:16px}
+.splash .logo{width:64px;height:64px;border-radius:20px}
+.splash .logo svg{width:34px;height:34px}
+.center{max-width:420px;margin:0 auto;text-align:center;padding:28px}
+.chart{width:100%;height:90px;display:block}
+.bar{height:8px;border-radius:8px;background:var(--surface-high);overflow:hidden}
+.bar>div{height:100%;background:var(--primary)}
+.stat{padding:18px}
+.stat .v{font-size:19px;font-weight:800;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.monthnav{display:flex;align-items:center;justify-content:space-between;padding:4px 8px}
+.monthnav button{border:none;background:none;font-size:20px;padding:10px 14px;border-radius:50%}
+.monthnav button:disabled{opacity:.3}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k === 'html') n.innerHTML = v;
+    else n.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    n.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return n;
+};
+const svgIcon = (d, size = 22) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICONS = {
+  savings: svgIcon('<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c-1-1-2-2-1-5z"/><path d="M2 10h3"/><path d="M2 14h3"/>'),
+  wallet: svgIcon('<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>', 18),
+  dash: svgIcon('<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>'),
+  receipt: svgIcon('<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>'),
+  report: svgIcon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/><path d="M8 9h2"/>'),
+  group: svgIcon('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+  settings: svgIcon('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'),
+  add: svgIcon('<path d="M12 5v14M5 12h14"/>', 20),
+  swap: svgIcon('<path d="M7 10l5 5 5-5"/>', 16),
+  personAdd: svgIcon('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>', 18),
+  pay: svgIcon('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>', 16),
+  calendar: svgIcon('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 18),
+  download: svgIcon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>', 18),
+  restore: svgIcon('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', 18),
+  info: svgIcon('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>', 18),
+  close: svgIcon('<path d="M18 6 6 18M6 6l12 12"/>', 22),
+  lock: svgIcon('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', 18),
+  verified: svgIcon('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>', 18),
+  pdf: svgIcon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>', 18),
+  csv: svgIcon('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>', 18),
+  trash: svgIcon('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', 18),
+  arrowIn: svgIcon('<path d="M17 7 7 17M7 7v10h10"/>', 16),
+  arrowOut: svgIcon('<path d="M7 17 17 7M17 17V7H7"/>', 16),
+  search: svgIcon('<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>', 20),
+  sun: svgIcon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', 20),
+  moon: svgIcon('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>', 20),
+  storage: svgIcon('<path d="M22 12H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/>', 40),
+  flag: svgIcon('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>', 18),
+};
+const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const ROLE_LABEL = { bendahara: 'Bendahara', ketua: 'Ketua', guruWali: 'Guru Wali', siswa: 'Siswa' };
+const CATEGORIES = ['Kas','Iuran','Kebersihan','Kegiatan','Lainnya'];
+
+function rupiah(n) {
+  const neg = n < 0;
+  const digits = String(Math.abs(Math.trunc(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (neg ? '-Rp ' : 'Rp ') + digits;
+}
+const pad = n => String(n).padStart(2, '0');
+const isoDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const periodOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+const monthLabel = p => `${MONTHS[+p.slice(5, 7) - 1]} ${p.slice(0, 4)}`;
+const shortMonthLabel = p => `${MONTHS_SHORT[+p.slice(5, 7) - 1]} ${p.slice(2, 4)}`;
+const dateLabel = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS_SHORT[m - 1]} ${y}`; };
+const shiftPeriod = (p, delta) => { const y = +p.slice(0, 4), m = +p.slice(5, 7) - 1 + delta; return periodOf(new Date(y, m, 1)); };
+const lastDay = p => { const y = +p.slice(0, 4), m = +p.slice(5, 7); return isoDate(new Date(y, m, 0)); };
+const firstName = name => (name || '').trim().split(' ')[0] || '';
+
+const S = {
+  loading: true, error: null, session: null, members: [], dark: false,
+  page: 0, revision: 0,
+  // dashboard
+  overview: null, overviewError: false,
+  // history
+  hist: { keyword: '', month: null, page: 0, rows: null, error: false },
+  // reports
+  report: { period: periodOf(new Date()), data: null, error: false, busy: false },
+  // members
+  membersData: null, membersError: false, onlyUnpaid: false,
+  // settings
+  busy: false,
+  // sheets
+  sheet: null,
+};
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  let body = {};
+  try { body = await res.json(); } catch (_) {}
+  if (!res.ok) {
+    const err = new Error(body.error || 'Operasi gagal. Data lama tetap tersimpan.');
+    err.duplicate = !!body.duplicate;
+    throw err;
+  }
+  return body;
+}
+
+function toast(message) {
+  let t = $('#toast');
+  if (t) t.remove();
+  t = el('div', { class: 'toast', id: 'toast' }, message);
+  document.body.append(t);
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.remove(), 3200);
+}
+
+function openSheet(node) { closeSheet(); const o = el('div', { class: 'overlay', onclick: e => { if (e.target === o) closeSheet(); } }, node); o.id = 'overlay'; document.body.append(o); return o; }
+function closeSheet() { const o = $('#overlay'); if (o) o.remove(); S.sheet = null; }
+function dialog({ title, message, confirmText = 'OK', cancelText = 'Batal', danger = false, onConfirm }) {
+  return new Promise(resolve => {
+    const done = v => { o.remove(); resolve(v); };
+    const o = el('div', { class: 'overlay center' },
+      el('div', { class: 'dialog' },
+        el('h2', {}, title),
+        el('p', { class: 'sub' }, message),
+        el('div', { class: 'actions' },
+          cancelText ? el('button', { class: 'btn text', onclick: () => done(false) }, cancelText) : null,
+          el('button', { class: 'btn' + (danger ? ' danger' : ''), onclick: () => done(true) }, confirmText))));
+    document.body.append(o);
+  });
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = S.dark ? 'dark' : 'light';
+}
+function bump() { S.revision++; loadPage(); }
+function loadPage() {
+  if (!S.session) return;
+  if (S.page === 0) loadDashboard();
+  if (S.page === 1) loadHistory();
+  if (S.page === 2) loadReport();
+  if (S.page === 3) loadMembers();
+  render();
+}
+
+async function init() {
+  render();
+  try {
+    const st = await api('/api/state');
+    S.dark = !!st.dark;
+    applyTheme();
+    const opened = await api('/api/open', { method: 'POST' });
+    S.session = opened.session;
+    S.members = st.members || [];
+    S.loading = false;
+    if (!S.session) render();
+    else { await refreshMembers(); loadPage(); }
+  } catch (e) {
+    S.loading = false; S.error = e.message; render();
+  }
+}
+
+async function refreshMembers() {
+  try { S.members = (await api('/api/members')).members || []; } catch (_) {}
+}
+
+// ---------- data loaders ----------
+async function loadDashboard() {
+  S.overviewError = false;
+  try { S.overview = await api('/api/overview?period=' + periodOf(new Date())); S.overviewError = false; }
+  catch (_) { S.overviewError = true; }
+  render();
+}
+async function loadHistory() {
+  S.hist.error = false;
+  const h = S.hist;
+  const limit = (h.page + 1) * 100;
+  const from = h.month ? h.month + '-01' : '';
+  const to = h.month ? lastDay(h.month) : '';
+  try {
+    const rows = [];
+    let offset = 0;
+    while (offset < limit) {
+      const batch = Math.max(1, Math.min(500, limit - offset));
+      const qs = new URLSearchParams({ keyword: h.keyword, limit: String(batch), offset: String(offset) });
+      if (from) qs.set('from', from);
+      if (to) qs.set('to', to);
+      const chunk = (await api('/api/history?' + qs)).rows;
+      rows.push(...chunk);
+      if (chunk.length < batch) break;
+      offset += chunk.length;
+    }
+    h.rows = rows; h.error = false;
+  } catch (_) { h.error = true; }
+  render();
+}
+async function loadReport() {
+  const r = S.report;
+  r.error = false;
+  try { r.data = await api('/api/report?period=' + r.period); r.error = false; }
+  catch (_) { r.error = true; r.data = null; }
+  render();
+}
+async function loadMembers() {
+  S.membersError = false;
+  try {
+    const [m, p] = await Promise.all([
+      api('/api/members'),
+      api('/api/payments?period=' + periodOf(new Date())),
+    ]);
+    S.members = m.members; S.membersData = p.payments; S.membersError = false;
+  } catch (_) { S.membersError = true; }
+  render();
+}
+
+// ---------- render ----------
+function render() {
+  applyTheme();
+  const root = $('#app');
+  const active = document.activeElement;
+  const focusId = active && active.id && root.contains(active) ? active.id : null;
+  const selStart = focusId && typeof active.selectionStart === 'number' ? active.selectionStart : null;
+  const selEnd = focusId && typeof active.selectionEnd === 'number' ? active.selectionEnd : null;
+  root.innerHTML = '';
+  if (S.loading) { root.append(el('div', { class: 'splash' }, el('div', { class: 'logo', html: ICONS.savings }), el('div', { style: 'font-weight:700;font-size:20px' }, 'KasKelasKu'), el('div', { class: 'spin' }))); return; }
+  if (S.error) {
+    root.append(el('div', { class: 'center', style: 'padding-top:25vh' },
+      el('div', { html: ICONS.storage, style: 'display:flex;justify-content:center;margin-bottom:16px;color:var(--muted)' }),
+      el('h2', {}, 'Data tidak bisa dibuka.'),
+      el('p', { class: 'sub' }, 'Data lama tetap tersimpan. Coba lagi.'),
+      el('div', { class: 'mt20' }, el('button', { class: 'btn', onclick: () => { S.error = null; S.loading = true; init(); } }, 'Coba lagi'))));
+    return;
+  }
+  if (!S.session) { root.append(renderOnboarding()); return; }
+  const shell = el('div', { class: 'shell' });
+  const user = S.session;
+  shell.append(el('header', { class: 'top' },
+    el('div', { class: 'logo', html: ICONS.savings }),
+    el('div', { class: 'brand' }, 'KasKelasKu'),
+    el('button', { class: 'chip', onclick: openUserSheet },
+      el('span', { class: 'av' }, (user.name.trim()[0] || '?').toUpperCase()),
+      el('span', {}, `${firstName(user.name)} · ${ROLE_LABEL[user.role]}`))));
+  const main = el('main');
+  const page = el('div', { class: 'page' });
+  if (S.page === 0) page.append(renderDashboard());
+  else if (S.page === 1) page.append(renderHistory());
+  else if (S.page === 2) page.append(renderReports());
+  else if (S.page === 3) page.append(renderMembers());
+  else page.append(renderSettings());
+  main.append(page); shell.append(main);
+  const tabs = [
+    ['dash', 'Ringkasan'], ['receipt', 'Riwayat'], ['report', 'Laporan'], ['group', 'Anggota'], ['settings', 'Setelan'],
+  ];
+  shell.append(el('nav', { class: 'bottom' }, el('div', { class: 'inner' },
+    tabs.map(([icon, label], i) => el('button', { class: S.page === i ? 'on' : '', onclick: () => { S.page = i; if (i !== 1) S.hist.page = 0; loadPage(); } },
+      el('span', { html: ICONS[icon] }), label)))));
+  if (user.role === 'bendahara' && (S.page === 0 || S.page === 1)) {
+    shell.append(el('button', { class: 'fab', onclick: () => openEntry({}) }, el('span', { html: ICONS.add }), 'Catat'));
+  }
+  root.append(shell);
+  if (focusId) {
+    const node = document.getElementById(focusId);
+    if (node) {
+      node.focus();
+      if (selStart != null && typeof node.setSelectionRange === 'function') {
+        try { node.setSelectionRange(selStart, selEnd); } catch (_) {}
+      }
+    }
+  }
+}
+
+function renderOnboarding() {
+  let busy = false;
+  const input = el('input', { id: 'owner_name_input', type: 'text', placeholder: 'Contoh: Budi', autocomplete: 'off' });
+  let btn;
+  const submit = async () => {
+    if (busy) return;
+    busy = true; btn.disabled = true; btn.textContent = 'Menyiapkan…';
+    try {
+      const res = await api('/api/owner', { method: 'POST', body: JSON.stringify({ name: input.value }) });
+      S.session = res.session; S.error = null; await refreshMembers(); loadPage();
+    } catch (e) { toast(e.message); }
+    finally { busy = false; btn.disabled = false; btn.textContent = 'Mulai'; }
+  };
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  btn = el('button', { class: 'btn', id: 'start_btn', onclick: submit }, 'Mulai');
+  return el('div', { class: 'center', style: 'padding-top:10vh' },
+    el('div', { style: 'display:flex;justify-content:center' }, el('div', { class: 'logo', style: 'width:72px;height:72px;border-radius:22px', html: ICONS.savings })),
+    el('h1', { style: 'text-align:center;margin-top:24px' }, 'KasKelasKu'),
+    el('p', { class: 'sub', style: 'text-align:center;font-size:15px' }, 'Catatan kas kelas yang rapi, cepat, dan offline.'),
+    el('div', { class: 'card', style: 'text-align:left' },
+      el('h2', {}, 'Mulai'),
+      el('p', { class: 'sub' }, 'Kamu akan menjadi Bendahara.'),
+      el('label', { class: 'field' }, el('div', { class: 'lbl' }, 'Nama kamu'), input),
+      el('div', { class: 'mt20' }, btn)),
+    el('p', { class: 'sub', style: 'text-align:center' }, 'Data disimpan di perangkat ini.'));
+}
+
+function renderDashboard() {
+  const user = S.session;
+  const canWrite = user.role === 'bendahara';
+  const now = new Date();
+  const period = periodOf(now);
+  const wrap = el('div');
+  if (S.overviewError) {
+    wrap.append(el('div', { class: 'empty' }, el('div', { class: 'big', html: ICONS.storage }), el('div', {}, 'Ringkasan gagal dimuat.'),
+      el('div', { class: 'mt20' }, el('button', { class: 'btn', onclick: loadDashboard }, 'Muat ulang'))));
+    return wrap;
+  }
+  const data = S.overview;
+  if (!data) return el('div', { class: 'spin' });
+  const progress = data.target === 0 ? 0 : Math.max(0, Math.min(1, data.paid / data.target));
+  const paid = data.paid >= data.target && data.target > 0;
+  wrap.append(
+    el('h1', {}, `Halo, ${firstName(user.name) || 'Bendahara'}`),
+    el('div', { class: 'sub' }, 'Ini kondisi kas kelasmu hari ini.'),
+    el('div', { class: 'hero' },
+      el('div', { class: 'cap' }, el('span', { html: ICONS.wallet }), 'Saldo kelas'),
+      el('div', { class: 'amount' }, rupiah(data.balance)),
+      el('div', { class: 'pills' },
+        el('div', { class: 'pill' }, el('span', { html: ICONS.arrowIn }), `Masuk ${rupiah(data.income)}`),
+        el('div', { class: 'pill' }, el('span', { html: ICONS.arrowOut }), `Keluar ${rupiah(data.expense)}`))));
+  if (canWrite) {
+    wrap.append(el('div', { class: 'quick' },
+      el('button', { onclick: () => openEntry({}) }, el('span', { html: ICONS.arrowIn }), 'Uang masuk'),
+      el('button', { class: 'out', onclick: () => openEntry({ type: 'OUT' }) }, el('span', { html: ICONS.arrowOut }), 'Uang keluar')));
+  }
+  wrap.append(el('div', { class: 'section' },
+    el('h2', {}, `Target ${monthLabel(period)}`),
+    canWrite ? el('button', { class: 'btn text', id: 'edit_target_btn', onclick: () => openTarget(period, data.target) }, 'Atur') : null));
+  if (data.target === 0) {
+    wrap.append(el('div', { class: 'card' },
+      el('h2', {}, 'Belum ada target bulan ini'),
+      el('p', { class: 'sub' }, 'Tentukan target kas agar progress kelas terlihat.'),
+      canWrite ? el('div', { class: 'mt' }, el('button', { class: 'btn outline', onclick: () => openTarget(period, data.target) }, 'Tentukan target')) : null));
+  } else {
+    wrap.append(el('div', { class: 'card' },
+      el('div', { style: 'display:flex;align-items:center;gap:10px' },
+        el('div', { style: 'flex:1;font-size:24px;font-weight:800' }, rupiah(data.paid)),
+        el('span', { class: 'badge' + (paid ? ' ok' : '') }, paid ? 'Lunas' : 'Belum lunas')),
+      el('div', { class: 'sub', style: 'margin-top:2px' }, `dari target ${rupiah(data.target)}`),
+      el('div', { class: 'progress' }, el('div', { style: `width:${(progress * 100).toFixed(1)}%` })),
+      el('div', { class: 'sub', style: 'margin-top:8px;font-weight:600' }, `${Math.round(progress * 100)}% terkumpul`)));
+  }
+  const points = data.trends.slice(-6).map(t => t.net);
+  if (points.length > 1) {
+    const min = Math.min(...points), max = Math.max(...points), span = max === min ? 1 : max - min;
+    const W = 300, H = 90, pts = points.map((v, i) => [points.length === 1 ? W / 2 : i * W / (points.length - 1), 8 + (H - 20) * (1 - (v - min) / span)]);
+    const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+    const area = `${line} L${W} ${H} L0 ${H} Z`;
+    wrap.append(el('div', { class: 'section' }, el('h2', {}, 'Tren kas')),
+      el('div', { class: 'card', style: 'padding:20px' },
+        el('div', {
+          html: `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${area}" fill="var(--primary)" opacity=".18"/><path d="${line}" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="var(--primary)"/>`).join('')}</svg>`,
+          role: 'img', 'aria-label': 'Grafik tren kas bulanan'
+        })));
+  }
+  wrap.append(el('div', { class: 'section' }, el('h2', {}, 'Transaksi terakhir'),
+    el('button', { class: 'btn text', onclick: () => { S.page = 1; loadPage(); } }, 'Lihat semua')));
+  if (!data.recent.length) {
+    wrap.append(el('div', { class: 'card' },
+      el('div', { class: 'empty' },
+        el('div', { class: 'big', html: ICONS.receipt }),
+        el('h2', {}, 'Belum ada transaksi'),
+        el('p', { class: 'sub' }, 'Mulai catat uang masuk kelas.'),
+        canWrite ? el('button', { class: 'btn mt', style: 'max-width:260px;margin-left:auto;margin-right:auto', onclick: () => openEntry({}) }, 'Catat transaksi') : null)));
+  } else {
+    wrap.append(data.recent.map(row => txRow(row, null)));
+  }
+  return wrap;
+}
+
+function txRow(row, onDelete) {
+  const income = row.type === 'IN';
+  const sub = [dateLabel(row.date), income && row.contributor_name ? row.contributor_name : row.description].join(' · ');
+  return el('div', { class: 'tx' },
+    el('div', { class: 'ic ' + (income ? 'in' : 'out'), html: income ? ICONS.arrowIn : ICONS.arrowOut }),
+    el('div', { class: 'body' },
+      el('div', { class: 'cat' }, row.category),
+      el('div', { class: 'sub' }, sub)),
+    el('div', { class: 'amt ' + (income ? 'in' : 'out') }, `${income ? '+' : '-'}${rupiah(row.amount)}`),
+    onDelete ? el('button', { class: 'del', title: 'Hapus transaksi', 'aria-label': 'Hapus transaksi', html: ICONS.trash, onclick: onDelete }) : null);
+}
+
+function renderHistory() {
+  const h = S.hist;
+  const canDelete = S.session.role === 'bendahara';
+  const wrap = el('div');
+  const search = el('input', { type: 'text', id: 'history_search', placeholder: 'Cari keterangan atau nama', value: h.keyword, oninput: e => {
+    clearTimeout(search._t); const v = e.target.value; search._t = setTimeout(() => { h.keyword = v.trim(); h.page = 0; loadHistory(); }, 220);
+  } });
+  const months = [null];
+  const now = new Date();
+  for (let i = 0; i < 6; i++) months.push(periodOf(new Date(now.getFullYear(), now.getMonth() - i, 1)));
+  wrap.append(
+    el('h1', {}, 'Riwayat'),
+    el('div', { class: 'mt', style: 'position:relative' }, search),
+    el('div', { class: 'chips', style: 'margin-bottom:12px' },
+      months.map(m => el('button', { class: 'fchip' + (h.month === m ? ' on' : ''), onclick: () => { h.month = m; h.page = 0; loadHistory(); } }, m == null ? 'Semua' : shortMonthLabel(m)))));
+  if (h.error) {
+    wrap.append(el('div', { class: 'empty', style: 'color:var(--error)' }, 'Riwayat gagal dimuat. Periksa pencarian.'));
+  } else if (h.rows == null) {
+    wrap.append(el('div', { class: 'spin' }));
+  } else if (!h.rows.length) {
+    wrap.append(el('div', { class: 'empty' }, el('div', { class: 'big', html: ICONS.receipt }), 'Tidak ada transaksi.'));
+  } else {
+    const limit = (h.page + 1) * 100;
+    for (const row of h.rows) wrap.append(txRow(row, canDelete ? () => confirmDelete(row.id) : null));
+    if (h.rows.length === limit) {
+      wrap.append(el('div', { class: 'mt' }, el('button', { class: 'btn outline', onclick: () => { h.page++; loadHistory(); } }, 'Muat lebih banyak')));
+    }
+  }
+  return wrap;
+}
+
+async function confirmDelete(id) {
+  const ok = await dialog({ title: 'Hapus transaksi?', message: 'Transaksi akan dihapus permanen dan dicatat di audit.', confirmText: 'Hapus', danger: true });
+  if (!ok) return;
+  try { await api('/api/transactions/' + id, { method: 'DELETE' }); S.hist.rows = null; S.membersData = null; bump(); }
+  catch (e) { toast(e.message); }
+}
+
+function renderReports() {
+  const r = S.report;
+  const role = S.session.role;
+  const wrap = el('div');
+  wrap.append(
+    el('h1', {}, 'Laporan'),
+    el('div', { class: 'card', style: 'padding:4px 8px' },
+      el('div', { class: 'monthnav' },
+        el('button', { 'aria-label': 'Bulan sebelumnya', disabled: r.period <= '2000-01', onclick: () => { r.period = shiftPeriod(r.period, -1); r.data = null; loadReport(); } }, '‹'),
+        el('h2', {}, monthLabel(r.period)),
+        el('button', { 'aria-label': 'Bulan berikutnya', disabled: r.period >= '9999-12', onclick: () => { r.period = shiftPeriod(r.period, 1); r.data = null; loadReport(); } }, '›'))));
+  if (r.error) {
+    wrap.append(el('div', { class: 'empty', style: 'color:var(--error)' }, el('div', {}, 'Laporan gagal dimuat.'),
+      el('div', { class: 'mt' }, el('button', { class: 'btn', onclick: loadReport }, 'Muat ulang'))));
+    return wrap;
+  }
+  if (!r.data) { wrap.append(el('div', { class: 'spin' })); return wrap; }
+  const { summary, snapshot } = r.data;
+  const target = summary.target, paid = summary.paid;
+  const progress = target === 0 ? 0 : Math.max(0, Math.min(1, paid / target));
+  wrap.append(
+    el('div', { class: 'row mt' },
+      statCard('Masuk', rupiah(summary.income), 'var(--primary)'),
+      statCard('Keluar', rupiah(summary.expense), 'var(--error)')),
+    el('div', { class: 'card stat' }, el('div', { class: 'sub' }, `Saldo akhir ${shortMonthLabel(r.period)}`), el('div', { class: 'v' }, rupiah(summary.closing))),
+    el('div', { class: 'card' },
+      el('div', { style: 'display:flex;align-items:center;justify-content:space-between' },
+        el('h2', {}, 'Target kas'),
+        role === 'bendahara' ? el('button', { class: 'btn text', onclick: () => openTarget(r.period, target) }, 'Atur') : null),
+      el('div', { class: 'sub' }, target === 0 ? 'Belum ditentukan' : `${rupiah(paid)} dari ${rupiah(target)}`),
+      target > 0 ? el('div', {},
+        el('div', { class: 'progress' }, el('div', { style: `width:${(progress * 100).toFixed(1)}%` })),
+        el('div', { class: 'sub', style: 'margin-top:8px;font-weight:600' }, paid >= target ? 'Lunas' : `${Math.round(progress * 100)}% terkumpul`)) : null));
+  const busy = r.busy;
+  wrap.append(
+    el('div', { class: 'mt20' }, el('button', { class: 'btn', disabled: busy, onclick: () => downloadReport('pdf') }, el('span', { html: ICONS.pdf }), 'Bagikan PDF')),
+    el('div', { class: 'mt' }, el('button', { class: 'btn outline', disabled: busy, onclick: () => downloadReport('csv') }, el('span', { html: ICONS.csv }), 'Bagikan CSV')));
+  if (role === 'bendahara') {
+    wrap.append(el('div', { class: 'mt' }, el('button', { class: 'btn outline', id: 'report_backup_btn', disabled: busy, onclick: downloadBackup }, el('span', { html: ICONS.download }), 'Cadangkan data')));
+  }
+  if (role === 'ketua') {
+    wrap.append(el('div', { class: 'section' }, el('h2', {}, 'Persetujuan')),
+      el('button', { class: 'btn outline', disabled: busy, onclick: async () => {
+        const ok = await dialog({ title: 'Setujui dan kunci bulan?', message: 'Transaksi bulan ini tidak dapat ditambah atau dihapus setelah dikunci.', confirmText: 'Setujui' });
+        if (!ok) return;
+        await runAction(async () => { await api('/api/approve', { method: 'POST', body: JSON.stringify({ period: r.period }) }); await loadReport(); }, 'Selesai.');
+      } }, el('span', { html: ICONS.lock }), 'Setujui dan kunci'));
+  }
+  if (role === 'guruWali') {
+    wrap.append(el('div', { class: 'section' }, el('h2', {}, 'Verifikasi')),
+      el('button', { class: 'btn outline', disabled: busy, onclick: () => runAction(async () => { await api('/api/verify', { method: 'POST', body: JSON.stringify({ period: r.period }) }); await loadReport(); }, 'Selesai.') }, el('span', { html: ICONS.verified }), 'Verifikasi sebagai Guru Wali'));
+  }
+  if (busy) wrap.append(el('div', { class: 'progress', style: 'margin-top:16px' }, el('div', { style: 'width:40%' })));
+  return wrap;
+}
+
+function statCard(label, value, color) {
+  return el('div', { class: 'card stat' }, el('div', { class: 'sub' }, label), el('div', { class: 'v', style: `color:${color}` }, value));
+}
+
+async function runAction(fn, doneMessage) {
+  S.report.busy = true; render();
+  try { await fn(); toast(doneMessage || 'Selesai.'); }
+  catch (e) { toast(e.message); }
+  finally { S.report.busy = false; render(); }
+}
+
+async function downloadReport(kind) {
+  await runAction(async () => {
+    const res = await fetch(`/api/report/${kind}?period=${encodeURIComponent(S.report.period)}`);
+    if (!res.ok) { let b = {}; try { b = await res.json(); } catch (_) {} throw new Error(b.error || 'Operasi gagal.'); }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = el('a', { href: url, download: `KasKelasKu-${S.report.period}.${kind}` });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }, 'Selesai.');
+}
+
+async function downloadBackup() {
+  await runAction(async () => {
+    const res = await fetch('/api/backup');
+    if (!res.ok) { let b = {}; try { b = await res.json(); } catch (_) {} throw new Error(b.error || 'Operasi gagal.'); }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = el('a', { href: url, download: 'KasKelasKu-backup.json' });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }, 'Cadangan siap diunduh.');
+}
+
+function renderMembers() {
+  const editable = S.session.role === 'bendahara';
+  const period = periodOf(new Date());
+  const wrap = el('div');
+  wrap.append(el('div', { style: 'display:flex;align-items:center;gap:10px' },
+    el('h1', { style: 'flex:1' }, 'Anggota'),
+    editable ? el('button', { class: 'btn tonal', style: 'min-height:42px;padding:0 16px', onclick: openMemberSheet.bind(null, null) }, el('span', { html: ICONS.personAdd }), 'Tambah') : null));
+  if (S.membersError) { wrap.append(el('div', { class: 'empty', style: 'color:var(--error)' }, 'Daftar anggota gagal dimuat.')); return wrap; }
+  if (!S.membersData) { wrap.append(el('div', { class: 'spin' })); return wrap; }
+  const students = S.membersData;
+  const settled = students.filter(p => p.due > 0 ? p.total >= p.due : (p.count > 0)).length;
+  const totalPaid = students.reduce((a, p) => a + p.total, 0);
+  const byId = Object.fromEntries(students.map(p => [p.member.id, p]));
+  let rows = S.members;
+  if (S.onlyUnpaid && students.length) {
+    rows = students.filter(p => !(p.due > 0 ? p.total >= p.due : p.count > 0)).map(p => p.member);
+  }
+  if (students.length) {
+    wrap.append(el('div', { class: 'card' },
+      el('div', { style: 'font-weight:700' }, `${settled} dari ${students.length} murid lunas`),
+      el('div', { class: 'bar', style: 'margin-top:8px' }, el('div', { style: `width:${(settled / students.length * 100).toFixed(1)}%` })),
+      el('div', { class: 'sub', style: 'margin-top:8px;font-size:12px' }, `Terkumpul ${rupiah(totalPaid)} · ${monthLabel(period)}`)),
+      el('div', { class: 'chips' },
+        el('button', { class: 'fchip' + (!S.onlyUnpaid ? ' on' : ''), onclick: () => { S.onlyUnpaid = false; render(); } }, 'Semua'),
+        el('button', { class: 'fchip' + (S.onlyUnpaid ? ' on' : ''), onclick: () => { S.onlyUnpaid = true; render(); } }, `Belum lunas (${students.length - settled})`)));
+  }
+  if (!rows.length) {
+    wrap.append(el('div', { class: 'empty' }, 'Semua murid sudah bayar.'));
+    return wrap;
+  }
+  wrap.append(el('div', { class: 'mt' }, rows.map(m => {
+    const p = byId[m.id];
+    let badge = null;
+    if (p) {
+      const isSettled = p.due > 0 ? p.total >= p.due : p.count > 0;
+      const isPaid = p.count > 0;
+      const text = isSettled ? `Lunas · ${rupiah(p.total)}` : isPaid ? `Kurang ${rupiah(Math.max(0, p.due - p.total))}` : 'Belum bayar';
+      badge = el('span', { class: 'badge' + (isSettled ? ' ok' : '') }, text);
+    }
+    const trailing = editable && m.role === 'siswa' && m.active
+      ? el('button', { class: 'btn tonal', id: 'pay_' + m.id, onclick: e => { e.stopPropagation(); openEntry({ contributorId: m.id, category: 'Kas' }); } }, el('span', { html: ICONS.pay }), 'Bayar')
+      : editable ? el('span', { class: 'dim' }, '›') : null;
+    return el('div', { class: 'card', style: 'padding:12px 16px;cursor:' + (editable ? 'pointer' : 'default'), onclick: editable ? () => openMemberSheet(m) : null },
+      el('div', { style: 'display:flex;align-items:center;gap:12px' },
+        el('div', { class: 'av', style: 'width:40px;height:40px;border-radius:50%;background:var(--primary-container);color:var(--on-primary-container);display:grid;place-items:center;font-weight:700;flex:none' }, (m.name.trim()[0] || '?').toUpperCase()),
+        el('div', { style: 'flex:1;min-width:0' },
+          el('div', { style: `font-weight:600;color:${m.active ? 'var(--text)' : 'var(--muted)'}` }, m.name),
+          el('div', { class: 'chips', style: 'margin-top:4px;gap:6px' },
+            el('span', { class: 'badge' }, ROLE_LABEL[m.role]), badge, !m.active ? el('span', { class: 'sub', style: 'font-size:11px' }, 'nonaktif') : null)),
+        trailing));
+  })));
+  return wrap;
+}
+
+function renderSettings() {
+  const user = S.session;
+  const wrap = el('div');
+  wrap.append(
+    el('h1', {}, 'Setelan'),
+    el('div', { class: 'section' }, el('h2', {}, 'Pengguna')),
+    el('div', { class: 'card', style: 'display:flex;align-items:center;gap:12px;padding:14px 16px' },
+      el('div', { style: 'width:40px;height:40px;border-radius:50%;background:var(--primary-container);color:var(--on-primary-container);display:grid;place-items:center;font-weight:700' }, (user.name.trim()[0] || '?').toUpperCase()),
+      el('div', { style: 'flex:1;min-width:0' }, el('div', { style: 'font-weight:600' }, user.name), el('div', { class: 'sub' }, ROLE_LABEL[user.role])),
+      el('button', { class: 'btn outline', style: 'width:auto;min-height:40px;padding:0 14px', onclick: openUserSheet }, 'Ganti')),
+    el('div', { class: 'section' }, el('h2', {}, 'Tampilan')),
+    el('div', { class: 'card', style: 'display:flex;align-items:center;gap:12px;padding:14px 16px' },
+      el('span', { style: 'color:var(--primary)', html: S.dark ? ICONS.moon : ICONS.sun }),
+      el('div', { style: 'flex:1;font-weight:600' }, 'Mode gelap'),
+      el('button', { class: 'switch' + (S.dark ? ' on' : ''), 'aria-label': 'Mode gelap', onclick: async () => {
+        S.dark = !S.dark; applyTheme(); render();
+        try { await api('/api/settings', { method: 'PUT', body: JSON.stringify({ dark: S.dark }) }); } catch (_) {}
+      } })));
+  if (user.role === 'bendahara') {
+    const fileInput = el('input', { type: 'file', accept: '.json,application/json', style: 'display:none', onchange: async e => {
+      const file = e.target.files[0]; if (!file) return; e.target.value = '';
+      const ok = await dialog({ title: 'Pulihkan cadangan?', message: 'Pemulihan hanya untuk data kosong dan akan mengganti anggota, transaksi, laporan, serta target saat ini.', confirmText: 'Pulihkan' });
+      if (!ok) return;
+      S.busy = true; render();
+      try {
+        const content = await file.text();
+        const res = await api('/api/restore', { method: 'POST', body: JSON.stringify({ content }) });
+        S.session = res.session; await refreshMembers();
+        toast('Cadangan dipulihkan.');
+      } catch (err) { toast(err.message); }
+      finally { S.busy = false; loadPage(); }
+    } });
+    wrap.append(el('div', { class: 'section' }, el('h2', {}, 'Data')),
+      el('div', { class: 'card', style: 'padding:4px 0' },
+        el('div', { class: 'list-row', style: 'padding:12px 16px;cursor:pointer', onclick: () => { if (!S.busy) downloadBackupFromSettings(); } },
+          el('span', { style: 'color:var(--primary)', html: ICONS.download }),
+          el('div', { class: 'body' }, el('div', { class: 'name' }, 'Cadangkan data'), el('div', { class: 'sub' }, 'Berkas JSON berisi semua catatan'))),
+        el('div', { class: 'list-row', style: 'padding:12px 16px;cursor:pointer', onclick: () => { if (!S.busy) fileInput.click(); } },
+          el('span', { style: 'color:var(--primary)', html: ICONS.restore }),
+          el('div', { class: 'body' }, el('div', { class: 'name' }, 'Pulihkan cadangan'), el('div', { class: 'sub' }, 'Hanya untuk data yang masih kosong')),
+        ),
+        fileInput));
+  }
+  if (S.busy) wrap.append(el('div', { class: 'progress', style: 'margin-top:12px' }, el('div', { style: 'width:40%' })));
+  wrap.append(
+    el('div', { class: 'muted-box', style: 'display:flex;gap:10px;align-items:flex-start' },
+      el('span', { html: ICONS.info }), el('span', {}, 'Data disimpan di perangkat ini tanpa enkripsi. Siapa pun yang membuka aplikasi dapat melihat dan mengubah data.')),
+    el('p', { class: 'sub', style: 'text-align:center;margin-top:24px' }, `KasKelasKu ${window.APP_VERSION || '1.2.4'}`));
+  return wrap;
+}
+
+async function downloadBackupFromSettings() {
+  S.busy = true; render();
+  try {
+    const res = await fetch('/api/backup');
+    if (!res.ok) { let b = {}; try { b = await res.json(); } catch (_) {} throw new Error(b.error || 'Operasi gagal. Data lama tetap tersimpan.'); }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = el('a', { href: url, download: 'KasKelasKu-backup.json' });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast('Cadangan siap diunduh.');
+  } catch (e) { toast(e.message); }
+  finally { S.busy = false; if (S.page === 4) render(); }
+}
+
+// ---------- sheets ----------
+async function openUserSheet() {
+  let members;
+  try { members = (await api('/api/members')).members; S.members = members; }
+  catch (e) { toast(e.message); return; }
+  const close = el('button', { class: 'btn', onclick: closeSheet }, 'Tutup');
+  const sheet = el('div', { class: 'sheet' },
+    el('div', { class: 'grab' }),
+    el('h2', { style: 'margin:4px 0 12px' }, 'Ganti pengguna'),
+    members.filter(m => m.active).map(m => el('div', { class: 'list-row', style: 'cursor:pointer', onclick: async () => {
+      try {
+        const res = await api('/api/switch', { method: 'POST', body: JSON.stringify({ id: m.id }) });
+        S.session = res.session; closeSheet(); await refreshMembers();
+        S.overview = null; S.hist.rows = null; S.report.data = null; S.membersData = null;
+        loadPage();
+      } catch (e) { toast(e.message); }
+    } },
+      el('div', { class: 'av' }, (m.name.trim()[0] || '?').toUpperCase()),
+      el('div', { class: 'body' }, el('div', { class: 'name' }, m.name), el('div', { class: 'sub' }, ROLE_LABEL[m.role])))),
+    el('div', { class: 'mt' }, close));
+  openSheet(sheet);
+}
+
+function openTarget(period, current) {
+  let busy = false;
+  const targetInput = el('input', { type: 'text', inputmode: 'numeric', value: current === 0 ? '' : String(current), id: 'target_input' });
+  const dueInput = el('input', { type: 'text', inputmode: 'numeric', id: 'due_input' });
+  const digitsOnly = e => { e.target.value = e.target.value.replace(/\D/g, ''); };
+  targetInput.addEventListener('input', digitsOnly);
+  dueInput.addEventListener('input', digitsOnly);
+  const saveBtn = el('button', { class: 'btn', id: 'save_target_btn', disabled: true }, 'Simpan');
+  const parse = raw => { const t = String(raw).trim(); return t === '' ? 0 : (/^\d+$/.test(t) ? Number(t) : -1); };
+  api('/api/target?period=' + period).then(res => {
+    if (res.due > 0) dueInput.value = String(res.due);
+    saveBtn.disabled = false;
+  }).catch(e => toast(e.message));
+  saveBtn.addEventListener('click', async () => {
+    const t = parse(targetInput.value), d = parse(dueInput.value);
+    if (t < 0 || t > 1000000000000) { toast('Target tidak valid.'); return; }
+    if (d < 0 || d > 1000000000000) { toast('Iuran tidak valid.'); return; }
+    if (busy) return; busy = true; saveBtn.disabled = true; saveBtn.textContent = 'Menyimpan…';
+    try {
+      await api('/api/target', { method: 'PUT', body: JSON.stringify({ period, target: t, due: d }) });
+      closeSheet();
+      S.overview = null; S.report.data = null; S.membersData = null; loadPage();
+    } catch (e) { toast(e.message); saveBtn.disabled = false; saveBtn.textContent = 'Simpan'; }
+    finally { busy = false; }
+  });
+  const chips = (list, targetEl) => el('div', { class: 'chips' }, list.map(v => el('button', { class: 'fchip', onclick: () => { targetEl.value = String(v); } }, rupiah(v))));
+  openSheet(el('div', { class: 'sheet' },
+    el('div', { class: 'grab' }),
+    el('h2', { style: 'margin-bottom:14px' }, `Target ${monthLabel(period)}`),
+    el('label', { class: 'field' }, el('div', { class: 'lbl' }, 'Target kas bulan ini'), targetInput),
+    chips([10000, 20000, 50000, 100000, 200000], targetInput),
+    el('label', { class: 'field', style: 'margin-top:16px' }, el('div', { class: 'lbl' }, 'Iuran per murid'), dueInput),
+    el('div', { class: 'sub', style: 'font-size:12px;margin-top:4px' }, 'Status Lunas bila setoran murid mencapai nominal ini.'),
+    chips([5000, 10000, 15000, 20000], dueInput),
+    el('div', { class: 'mt20' }, saveBtn)));
+}
+
+function openMemberSheet(member) {
+  const editing = member != null;
+  let bulk = false, busy = false;
+  let role = member ? member.role : 'siswa';
+  let active = member ? member.active : true;
+  let draftName = member ? member.name : '';
+  let draftNames = '';
+  const sheet = el('div', { class: 'sheet' });
+  const close = () => closeSheet();
+  const draw = () => {
+    const prevName = $('#member_name_input'), prevNames = $('#member_names_input');
+    if (prevName) draftName = prevName.value;
+    if (prevNames) draftNames = prevNames.value;
+    sheet.innerHTML = '';
+    const nameInput = el('input', { type: 'text', value: draftName, disabled: editing ? 'disabled' : null, placeholder: 'Nama', id: 'member_name_input' });
+    nameInput.addEventListener('input', e => { draftName = e.target.value; });
+    const namesInput = el('textarea', { placeholder: 'Satu nama per baris', id: 'member_names_input' });
+    namesInput.value = draftNames;
+    namesInput.addEventListener('input', e => { draftNames = e.target.value; });
+    const saveBtn = el('button', { class: 'btn', id: 'save_member_btn' }, busy ? 'Menyimpan…' : 'Simpan');
+    saveBtn.addEventListener('click', async () => {
+      if (busy) return; busy = true; draw();
+      try {
+        if (editing) {
+          await api('/api/members/' + encodeURIComponent(member.id), { method: 'PUT', body: JSON.stringify({ role, active }) });
+        } else if (bulk) {
+          const names = namesInput.value.split(/[\n,]/).map(s => s.trim()).filter(Boolean);
+          await api('/api/members', { method: 'POST', body: JSON.stringify({ names }) });
+        } else {
+          await api('/api/members', { method: 'POST', body: JSON.stringify({ name: nameInput.value, role }) });
+        }
+        close(); await refreshMembers(); S.membersData = null; loadPage();
+      } catch (e) { toast(e.message); busy = false; draw(); }
+    });
+    sheet.append(
+      el('div', { class: 'grab' }),
+      el('h2', { style: 'margin-bottom:12px' }, editing ? 'Ubah anggota' : bulk ? 'Tambah banyak murid' : 'Tambah anggota'));
+    if (bulk) {
+      sheet.append(el('label', { class: 'field' }, el('div', { class: 'lbl' }, 'Nama murid'), namesInput));
+    } else {
+      sheet.append(el('label', { class: 'field' }, el('div', { class: 'lbl' }, 'Nama'), nameInput));
+      const select = el('select', { style: 'width:100%;border:none;background:var(--input);border-radius:16px;padding:14px 16px;margin-top:4px', onchange: e => { role = e.target.value; } },
+        Object.entries(ROLE_LABEL).map(([k, v]) => el('option', { value: k, selected: role === k ? 'selected' : null }, v)));
+      sheet.append(el('div', { class: 'field' }, el('div', { class: 'lbl' }, 'Peran'), select));
+    }
+    if (editing) {
+      sheet.append(el('div', { class: 'list-row' },
+        el('div', { class: 'body', style: 'font-weight:600' }, 'Aktif'),
+        el('button', { class: 'switch' + (active ? ' on' : ''), 'aria-label': 'Aktif', onclick: () => { active = !active; draw(); } })));
+    }
+    if (!editing) {
+      sheet.append(el('div', { class: 'mt' }, el('button', { class: 'btn text', onclick: () => { bulk = !bulk; draw(); } }, bulk ? 'Tambah satu per satu' : 'Tambah banyak murid sekaligus')));
+    }
+    sheet.append(el('div', { class: 'mt' }, saveBtn));
+    sheet.prepend(el('button', { class: 'btn text', style: 'float:right;margin-top:-40px', onclick: close, html: ICONS.close }));
+  };
+  draw();
+  openSheet(sheet);
+}
+
+function openEntry({ type: initialType = 'IN', contributorId = null, category = '' } = {}) {
+  let type = initialType, contributor = contributorId, date = isoDate(new Date()), saving = false;
+  const amount = el('input', { type: 'text', inputmode: 'numeric', id: 'amount_input', autocomplete: 'off' });
+  amount.addEventListener('input', () => { amount.value = amount.value.replace(/\D/g, ''); });
+  const categoryInput = el('input', { type: 'text', id: 'category_input', value: category, placeholder: 'Contoh: Kas' });
+  const descInput = el('input', { type: 'text', id: 'description_input', placeholder: 'Contoh: Iuran pekan pertama' });
+  const dateInput = el('input', { type: 'date', id: 'date_input', value: date, min: '2000-01-01', max: '2100-01-01', onchange: e => { date = e.target.value; } });
+  const submitBtn = el('button', { class: 'btn', id: 'submit_tx_btn' }, 'Simpan transaksi');
+  const sheet = el('div', { class: 'sheet' });
+  const close = () => closeSheet();
+  const draw = () => {
+    sheet.innerHTML = '';
+    const activeStudents = S.members.filter(m => m.role === 'siswa' && m.active);
+    sheet.append(
+      el('div', { class: 'grab' }),
+      el('div', { style: 'display:flex;align-items:center;gap:10px' },
+        el('h2', { style: 'flex:1' }, 'Catat transaksi'),
+        el('button', { class: 'btn text', title: 'Tutup', 'aria-label': 'Tutup', html: ICONS.close, onclick: close })),
+      el('div', { class: 'seg' },
+        el('button', { class: type === 'IN' ? 'on' : '', onclick: () => { type = 'IN'; draw(); } }, 'Masuk'),
+        el('button', { class: type === 'OUT' ? 'on' : '', onclick: () => { type = 'OUT'; contributor = null; draw(); } }, 'Keluar')),
+      el('div', { class: 'amount-wrap' }, el('div', { class: 'lbl', style: 'font-size:12px;color:var(--muted);padding-top:6px' }, 'Nominal (Rp)'), amount),
+      el('div', { class: 'chips' }, [5000, 10000, 20000, 50000].map(v => el('button', { class: 'fchip', onclick: () => {
+        const cur = parseInt(amount.value || '0', 10) || 0; amount.value = String(cur + v);
+      } }, `+${rupiah(v)}`))));
+    if (type === 'IN') {
+      sheet.append(el('div', { style: 'margin-top:16px;font-weight:700;font-size:13px' }, 'Penyetor'),
+        el('div', { class: 'chips' },
+          el('button', { class: 'fchip' + (contributor == null ? ' on' : ''), onclick: () => { contributor = null; draw(); } }, 'Umum'),
+          activeStudents.map(m => el('button', { class: 'fchip' + (contributor === m.id ? ' on' : ''), id: 'contributor_' + m.id, onclick: () => { contributor = contributor === m.id ? null : m.id; draw(); } }, m.name))));
+    }
+    sheet.append(
+      el('label', { class: 'field' }, el('div', { class: 'lbl' }, 'Kategori'), categoryInput),
+      el('div', { class: 'chips' }, CATEGORIES.map(v => el('button', { class: 'fchip', onclick: () => { categoryInput.value = v; } }, v))),
+      el('label', { class: 'field' }, el('div', { class: 'lbl' }, 'Tanggal'), dateInput),
+      el('label', { class: 'field' }, el('div', { class: 'lbl' }, 'Keterangan (opsional)'), descInput),
+      el('div', { class: 'mt20' }, submitBtn));
+  };
+  const submit = async () => {
+    if (saving) return;
+    const text = categoryInput.value.trim();
+    if (!text) { toast('Isi kategori.'); return; }
+    const amt = Number(amount.value || 0);
+    if (!Number.isSafeInteger(amt) || amt > 1000000000000) { toast('Isian transaksi tidak valid.'); return; }
+    saving = true; submitBtn.disabled = true; submitBtn.textContent = 'Menyimpan…';
+    try {
+      const payload = {
+        type,
+        amount: amt,
+        category: text,
+        contributor_id: type === 'IN' ? contributor : null,
+        date,
+        description: descInput.value.trim() || text,
+      };
+      try {
+        await api('/api/transactions', { method: 'POST', body: JSON.stringify(payload) });
+      } catch (err) {
+        if (!err.duplicate) throw err;
+        const ok = await dialog({ title: 'Transaksi serupa ditemukan', message: 'Pastikan pembayaran ini berbeda sebelum menyimpan.', confirmText: 'Tetap simpan' });
+        if (!ok) { saving = false; submitBtn.disabled = false; submitBtn.textContent = 'Simpan transaksi'; return; }
+        await api('/api/transactions', { method: 'POST', body: JSON.stringify({ ...payload, confirm_duplicate: true }) });
+      }
+      close();
+      S.overview = null; S.hist.rows = null; S.report.data = null; S.membersData = null;
+      loadPage();
+    } catch (err) {
+      toast(err.message);
+      saving = false; submitBtn.disabled = false; submitBtn.textContent = 'Simpan transaksi';
+    }
+  };
+  submitBtn.addEventListener('click', submit);
+  draw();
+  openSheet(sheet);
+  setTimeout(() => { if (!amount.value) amount.focus(); }, 50);
+}
+
+init();
+</script>
+</body>
+</html>

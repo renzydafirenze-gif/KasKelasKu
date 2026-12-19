@@ -47,6 +47,10 @@ void main() {
           {'period': '2026-10'}
         ]
       },
+      {
+        ...empty(),
+        'users': [user()..['extra'] = 1]
+      },
     ]) {
       expect(() => Backup(source), throwsA(isA<AppError>()));
     }
@@ -154,6 +158,11 @@ void main() {
         ...empty(),
         'users': [user()],
         'transactions': [tx('missing')]
+      },
+      {
+        ...empty(),
+        'users': [user()],
+        'transactions': [tx()..['contributor_id'] = 'missing']
       },
       {
         ...empty(),

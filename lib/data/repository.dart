@@ -14,6 +14,7 @@ class TreasuryRepository {
   // Test transport only: host tests inject an in-memory/FFI database.
   final Future<Database> Function(String path)? openForTesting;
   Database? _db;
+  Future<Database>? _opening;
   Member? _actor;
   final _changes = StreamController<void>.broadcast();
   Stream<void> get changes => _changes.stream;
@@ -26,7 +27,16 @@ class TreasuryRepository {
   static Future<String> databasePath() async =>
       '${(await getApplicationSupportDirectory()).path}/kaskelasku.db';
 
-  late final Future<Database> _database = _open();
+  Future<Database> get _database {
+    final existing = _opening;
+    if (existing != null) return existing;
+    final future = _open();
+    _opening = future;
+    return future.catchError((Object error, StackTrace stack) {
+      if (identical(_opening, future)) _opening = null;
+      Error.throwWithStackTrace(error, stack);
+    });
+  }
 
   Future<Database> _open() async {
     final path = pathOverride ?? await databasePath();
@@ -136,6 +146,7 @@ class TreasuryRepository {
 
   Future<void> close() async {
     _actor = null;
+    _opening = null;
     await _db?.close();
     _db = null;
   }
@@ -513,12 +524,7 @@ class TreasuryRepository {
     // Empty-ledger-only restore avoids replacing or merging existing data.
     final schema = await rootBundle.loadString('lib/data/schema.sql');
     await _write({Role.bendahara}, (txn, actor) async {
-      for (final table in [
-        'transactions',
-        'monthly_reports',
-        'monthly_total_targets',
-        'audit_log'
-      ]) {
+      for (final table in Backup.columns.keys.where((name) => name != 'users')) {
         final count = await txn.rawQuery('SELECT COUNT(*) AS n FROM $table');
         if (count.single['n'] != 0) {
           throw const AppError(

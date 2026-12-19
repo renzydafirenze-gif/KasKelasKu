@@ -17,7 +17,9 @@ class Backup {
       }
       tables[table] = raw.map((value) {
         final keys = value is Map ? value.keys.toSet() : <Object?>{};
-        if (value is! Map || !keys.containsAll(columns[table]!)) {
+        if (value is! Map ||
+            keys.length != columns[table]!.length ||
+            !keys.containsAll(columns[table]!)) {
           throw const AppError('Kolom cadangan tidak valid.');
         }
         return Map<String, Object?>.from(value);
@@ -41,7 +43,9 @@ class Backup {
     for (final row in tables['transactions']!) {
       try {
         CashTransaction.fromMap(row).validate();
+        final contributor = row['contributor_id'];
         if (!ids.contains(row['created_by']) ||
+            (contributor != null && !ids.contains(contributor)) ||
             row['id'] is! int ||
             (row['id']! as int) <= 0 ||
             row['submission_id'] is! String ||

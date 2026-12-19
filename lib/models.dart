@@ -64,6 +64,7 @@ class CashTransaction {
         amount,
         type,
         category.trim().toLowerCase(),
+        contributorId ?? '',
         date,
         description.trim().toLowerCase(),
       ])))

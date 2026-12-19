@@ -1,5 +1,28 @@
 # KasKelasKu
 
+## Update terbaru: Rust (jauh lebih ringan)
+
+Versi baru KasKelasKu ditulis ulang dengan **Rust** dan jauh lebih ringan:
+satu binary server lokal + UI web statis, tanpa framework UI native dan tanpa
+runtime berat. Fitur tetap sama: kas kelas offline, peran Bendahara/Ketua/Guru
+Wali/Siswa, status lunas per murid, laporan PDF/CSV, backup/restore JSON,
+penguncian bulan oleh Ketua, verifikasi Guru Wali, dan tema terang/gelap.
+
+SQLite tetap polos, skema dan trigger diambil dari `lib/data/schema.sql`.
+
+```sh
+cargo test
+cargo clippy --all-targets -- -D warnings
+python3 tool/check_schema.py
+cargo run --release
+```
+
+Buka `http://127.0.0.1:8080`. Data disimpan di `KASKELASKU_DATA_DIR`, atau
+`$XDG_DATA_HOME/kaskelasku`, atau `~/.local/share/kaskelasku`. Port diatur lewat
+`KASKELASKU_PORT` (default 8080). Server hanya mendengarkan `127.0.0.1`.
+
+## Versi Flutter (lama)
+
 Aplikasi kas kelas offline Android/iOS. Tanpa akun, tanpa sandi, tanpa enkripsi:
 buka aplikasi langsung masuk sebagai Bendahara.
 

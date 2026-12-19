@@ -27,6 +27,7 @@ class FakeRepository extends TreasuryRepository {
   bool fail = false;
   bool failOpen = false;
   bool failHistory = false;
+  bool failReport = false;
   bool duplicate = false;
   bool failDelete = false;
   bool closed = false;
@@ -109,14 +110,17 @@ class FakeRepository extends TreasuryRepository {
   }
 
   @override
-  Future<Map<String, Object?>> monthSnapshot(String period) async => {
-        'opening': 5000,
-        'income': 12000,
-        'expense': 3000,
-        'closing': 14000,
-        'target': target,
-        'paid': 12000
-      };
+  Future<Map<String, Object?>> monthSnapshot(String period) async {
+    if (failReport) throw const AppError('Laporan gagal.');
+    return {
+      'opening': 5000,
+      'income': 12000,
+      'expense': 3000,
+      'closing': 14000,
+      'target': target,
+      'paid': 12000
+    };
+  }
 
   @override
   Future<List<CashTransaction>> history(
@@ -127,7 +131,9 @@ class FakeRepository extends TreasuryRepository {
       int limit = 100,
       int offset = 0}) async {
     historyCalls.add((keyword, from, limit));
-    if (failHistory) throw const AppError('Riwayat gagal.');
+    if (failHistory || limit < 1 || limit > 500 || offset < 0) {
+      throw const AppError('Riwayat gagal.');
+    }
     var rows = entries;
     if (keyword.isNotEmpty) {
       rows = rows
